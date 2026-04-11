@@ -5,14 +5,13 @@ import numpy as np
 import re
 import threading
 import csv
-from scipy.signal import butter, filtfilt
 import pyqtgraph as pg
 from pyqtgraph.Qt import QtCore, QtWidgets
 
 # ==========================================
 # 1. THAY ĐỔI CỔNG COM Ở ĐÂY CHO MÁY MỚI
 # ==========================================
-SERIAL_PORT = 'COM7'  
+SERIAL_PORT = 'COM3'  
 BAUD_RATE = 921600
 WINDOW_SIZE = 150
 SUB_CARRIERS = 64
@@ -31,7 +30,6 @@ os.makedirs(SAVE_DIR, exist_ok=True)
 raw_buffer = np.full((SUB_CARRIERS, WINDOW_SIZE), -20.0)
 data_lock = threading.Lock()
 running = True
-b, a = butter(N=3, Wn=0.15, btype='lowpass')
 
 # --- LUỒNG ĐỌC SERIAL SIÊU TỐC ---
 def serial_reader():
@@ -111,11 +109,6 @@ win.keyPressEvent = keyPressEvent
 def update_gui():
     with data_lock:
         display_data = raw_buffer.copy()
-    
-    # Lọc mịn đồ thị (Không ảnh hưởng data thật lưu trong CSV)
-    try:
-        display_data = filtfilt(b, a, display_data, axis=1)
-    except: pass
     
     # PyQtGraph nhận ma trận ngược chiều X-Y, nên phải Transpose (.T)
     img.setImage(display_data.T, autoLevels=True)
